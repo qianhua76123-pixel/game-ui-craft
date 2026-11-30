@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工艺样板：科幻道具格</title>
+  <style>
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Regular.woff2") format("woff2");font-weight:400;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Bold.woff2") format("woff2");font-weight:700;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Heavy.woff2") format("woff2");font-weight:800;font-display:block;}
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "Source Han Sans CN", sans-serif;
+      background: #07080a;
+      color: #d7dde6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+    .page {
+      flex: 1;
+      min-height: 380px;
+      position: relative;
+      background:
+        linear-gradient(rgba(50, 8, 8, .18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(50, 8, 8, .18) 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 0%, #1a1014, #07080a 62%);
+      background-size: 28px 28px, 28px 28px, auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+    /* L1 切角底板。中段可理解成 9-Slice，右端盖单独压在内容上。 */
+    .card {
+      position: relative;
+      width: min(560px, 92vw);
+      height: 200px;
+      --accent: #3ad3d0;
+      --tint: #14181e;
+    }
+    .card.req { --accent: #d4544a; --tint: #2a1214; }
+    .card.worse { --accent: #d4544a; --tint: #161018; }
+    .board {
+      position: absolute;
+      inset: 0;
+      background: var(--tint);
+      clip-path: polygon(16px 0, calc(100% - 42px) 0, 100% 50%, calc(100% - 42px) 100%, 16px 100%, 0 50%);
+      transition: background .25s ease;
+    }
+    .rail {
+      position: absolute;
+      left: 18px;
+      top: 0;
+      bottom: 0;
+      width: 15%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 5;
+    }
+    .rank {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      color: var(--accent);
+      line-height: 1;
+      transition: color .25s ease;
+    }
+    .rank-mark { width: 14px; height: 22px; margin-bottom: 6px; }
+    .circuits {
+      position: absolute;
+      inset: 0 42px 0 18%;
+      z-index: 2;
+      mix-blend-mode: screen;
+      opacity: .8;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .card.req .circuits, .card.worse .circuits { opacity: .12; }
+    .gun {
+      position: absolute;
+      left: 22%;
+      right: 16%;
+      top: 18%;
+      bottom: 28%;
+      z-index: 3;
+      filter: drop-shadow(0 6px 4px rgba(0,0,0,.45));
+    }
+    .type-row {
+      position: absolute;
+      left: 22%;
+      right: 16%;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e15a55;
+      font-size: 13px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .micro {
+      margin-left: auto;
+      color: #9a3e3c;
+      letter-spacing: .08em;
+      font-size: 10px;
+      opacity: .75;
+    }
+    /* L4 端盖与细边压住底板、电路、枪右缘 */
+    .edge {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .cap {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 12%;
+      z-index: 6;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 28%, #0a0c10));
+      clip-path: polygon(0 0, 55% 0, 100% 50%, 55% 100%, 0 100%);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, black);
+      pointer-events: none;
+    }
+    .req-badge {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      z-index: 8;
+      display: none;
+      padding: 6px 18px;
+      border: 2px solid #e2b84f;
+      color: #e2b84f;
+      letter-spacing: .12em;
+      font-weight: 700;
+      font-size: 18px;
+      background: rgba(12, 10, 6, .35);
+    }
+    .card.req .req-badge { display: block; }
+    .arrow {
+      position: absolute;
+      right: 4.5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 36px;
+      z-index: 8;
+      display: none;
+    }
+    .card.req .arrow.up, .card.worse .arrow.down { display: block; }
+    .panel {
+      background: #12141a;
+      padding: 16px 20px 20px;
+      font-size: 13px;
+    }
+    .panel h1 { margin: 0 0 6px; font-size: 15px; }
+    .panel p { margin: 0 0 12px; color: #9aa0aa; line-height: 1.45; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #242a36;
+      color: #e8edf4;
+      border: 1px solid #4a5163;
+      padding: 7px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button[aria-pressed="true"] { outline: 1px solid #3ad3d0; }
+    button:hover { background: #2d3442; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <article class="card" id="card">
+      <div class="board"></div>
+      <svg class="circuits" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="#3ad3d0" stroke-width="1.2">
+          <path d="M10,40 H90 V80 H150" />
+          <path d="M20,120 H80 V160 H200" />
+          <path d="M130,20 V70 H240 V120" />
+          <path d="M260,50 H340 V150 H280" />
+          <path d="M180,160 H300" />
+        </g>
+        <g fill="#3ad3d0">
+          <rect x="86" y="36" width="8" height="8" />
+          <rect x="146" y="76" width="8" height="8" />
+          <rect x="236" y="116" width="8" height="8" />
+          <rect x="336" y="146" width="8" height="8" />
+        </g>
+      </svg>
+      <svg class="gun" viewBox="0 0 320 90" aria-hidden="true">
+        <defs>
+          <linearGradient id="gunMetal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#d5d8de" />
+            <stop offset="45%" stop-color="#6f7380" />
+            <stop offset="100%" stop-color="#2a2d34" />
+          </linearGradient>
+        </defs>
+        <!-- 原创侧视剪影，演示内嵌主图，不是原作枪械 -->
+        <g fill="url(#gunMetal)" stroke="#111318" stroke-width="1">
+          <rect x="20" y="34" width="150" height="16" rx="2" />
+          <polygon points="170,30 250,32 252,50 170,50" />
+          <rect x="248" y="36" width="54" height="10" />
+          <path d="M70,50 L78,78 L108,78 L118,50 Z" />
+          <circle cx="96" cy="44" r="16" fill="#3a3e48" />
+          <rect x="40" y="24" width="36" height="10" />
+        </g>
+      </svg>
+      <div class="rail">
+        <svg class="rank-mark" viewBox="0 0 14 22" aria-hidden="true">
+          <path d="M2,2 H6 V20 H2 Z M8,2 H12 V20 H8 Z" fill="currentColor" style="color:var(--accent)" />
+        </svg>
+        <p class="rank" id="rank">190</p>
+      </div>
+      <div class="type-row">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1,8 H9 L15,6 V10 L9,8" fill="#e15a55" /></svg>
+        <span id="typeName">REVOLVER</span>
+        <span class="micro">MUZZLE · SCOPE</span>
+      </div>
+      <svg class="edge" viewBox="0 0 560 200" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="16,1 518,1 559,100 518,199 16,199 1,100" fill="none" stroke="var(--accent)" stroke-width="2" />
+      </svg>
+      <div class="cap"></div>
+      <div class="req-badge">REQ</div>
+      <svg class="arrow up" viewBox="0 0 28 36" aria-label="比较更好">
+        <rect width="28" height="36" fill="#1c3a22" />
+        <polygon points="14,7 24,22 4,22" fill="#3ad36a" />
+      </svg>
+      <svg class="arrow down" viewBox="0 0 28 36" aria-label="比较更差">
+        <rect width="28" height="36" fill="#3a1515" />
+        <polygon points="14,29 24,14 4,14" fill="#e15a55" />
+      </svg>
+    </article>
+  </div>
+  <form class="panel">
+    <h1>工艺样板：科幻道具格</h1>
+    <p>演示切角底板、可拉中段、不可拉右端盖、内嵌主图、可开关电路层、REQ 居中覆盖、比较箭头保留位。状态只改染色与角标，不换容器骨架。青色电路只作干净态材质，不把它写成品阶色标。REQ 金色未核实为官方规范，此处仅作约束框演示。</p>
+    <div class="row">
+      <button type="button" id="clean" aria-pressed="true">干净态</button>
+      <button type="button" id="req" aria-pressed="false">约束态 REQ</button>
+      <button type="button" id="worse" aria-pressed="false">比较更差</button>
+    </div>
+  </form>
+  <script>
+    const card = document.getElementById("card");
+    const rank = document.getElementById("rank");
+    const typeName = document.getElementById("typeName");
+    const buttons = {
+      clean: { cls: "", rank: "190", type: "REVOLVER" },
+      req: { cls: "req", rank: "266", type: "SUBMACHINE GUN" },
+      worse: { cls: "worse", rank: "266", type: "ASSAULT RIFLE" }
+    };
+    function setState(name) {
+      card.className = "card " + buttons[name].cls;
+      rank.textContent = buttons[name].rank;
+      typeName.textContent = buttons[name].type;
+      Object.keys(buttons).forEach((k) => {
+        document.getElementById(k).setAttribute("aria-pressed", String(k === name));
+      });
+    }
+    Object.keys(buttons).forEach((k) => {
+      document.getElementById(k).addEventListener("click", () => setState(k));
+    });
+  </script>
+</body>
+</html>

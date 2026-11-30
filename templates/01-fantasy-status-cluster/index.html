@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工艺样板：奇幻状态簇</title>
+  <style>
+    @font-face{font-family:"Source Han Serif CN";src:url("../../fonts/SourceHanSerifCN-Regular.woff2") format("woff2");font-weight:400;font-display:block;}
+    @font-face{font-family:"Source Han Serif CN";src:url("../../fonts/SourceHanSerifCN-SemiBold.woff2") format("woff2");font-weight:600;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Regular.woff2") format("woff2");font-weight:400;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Bold.woff2") format("woff2");font-weight:700;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Heavy.woff2") format("woff2");font-weight:800;font-display:block;}
+    :root {
+      --sky-0: #9aa4b8;
+      --sky-1: #c4cbd8;
+      --sky-2: #e4e7ee;
+      --slot: #020204;
+      --health: #c41e22;
+      --health-deep: #6a0c10;
+      --xp: #f4f6fb;
+      --gold: #c8a13a;
+      --silver: #c5c8d0;
+      --steel: #8b8580;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: "Source Han Serif CN", serif;
+      color: #1a1a1a;
+      background: #12141a;
+    }
+    body { display: flex; flex-direction: column; min-height: 100%; }
+    .hud {
+      position: relative;
+      flex: 1;
+      min-height: 420px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 70% 50% at 30% 20%, #dfe3ec 0%, transparent 55%),
+        linear-gradient(180deg, var(--sky-2) 0%, var(--sky-1) 42%, var(--sky-0) 100%);
+    }
+    .hud::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 28%;
+      background: linear-gradient(180deg, transparent, rgba(70, 80, 60, .28));
+      pointer-events: none;
+    }
+    /* L0: 天空从空隙透过。故意不加整簇 scrim / 模糊。 */
+    .cluster {
+      position: absolute;
+      left: 3.6%;
+      top: 8%;
+      width: min(720px, 86vw);
+      height: 220px;
+      transition: transform .4s ease, gap .4s ease;
+    }
+    .cluster.explode .medallion { transform: translate(-18px, -28px); }
+    .cluster.explode .bar-wrap { transform: translate(36px, 8px); }
+    .cluster.explode .seals { transform: translate(12px, 42px); }
+    .cluster.explode .arcs { transform: translate(-8px, 36px); }
+
+    .medallion {
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 168px;
+      height: 168px;
+      z-index: 5; /* 右侧刺必须压在条的左端之上 */
+      transition: transform .4s ease;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,.35));
+    }
+    .bar-wrap {
+      position: absolute;
+      left: 118px;
+      top: 28px;
+      width: 520px;
+      height: 72px;
+      z-index: 2;
+      transition: transform .4s ease;
+    }
+    .bar-slot {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .trail, .health, .veins, .xp, .frame {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .trail { z-index: 2; }
+    .health { z-index: 3; }
+    .veins { z-index: 4; mix-blend-mode: multiply; opacity: .55; }
+    .xp { z-index: 5; }
+    .inner-lip { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+    .frame { z-index: 7; }
+    .note {
+      position: absolute;
+      left: 8px;
+      bottom: -28px;
+      margin: 0;
+      font-size: 12px;
+      letter-spacing: .02em;
+      color: #3a3344;
+      background: none;
+    }
+    .diamond {
+      position: absolute;
+      right: -8px;
+      top: -28px;
+      width: 28px;
+      height: 28px;
+      z-index: 8;
+    }
+    .arcs {
+      position: absolute;
+      left: 10px;
+      top: 86px;
+      width: 150px;
+      height: 90px;
+      z-index: 3;
+      transition: transform .4s ease;
+    }
+    .seals {
+      position: absolute;
+      left: 148px;
+      top: 118px;
+      display: flex;
+      gap: 14px;
+      z-index: 4;
+      transition: transform .4s ease;
+    }
+    .seal { width: auto; height: 52px; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+    .plus {
+      font-family: "Source Han Sans CN", sans-serif;
+      font-size: 16px;
+      fill: #fff;
+    }
+    .panel {
+      flex: 0 0 auto;
+      background: #1b1e27;
+      color: #e6e3da;
+      padding: 16px 20px 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px 24px;
+      align-items: end;
+      font-family: "Source Han Sans CN", sans-serif;
+      font-size: 13px;
+    }
+    .panel h1 {
+      grid-column: 1 / -1;
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+    .panel p { grid-column: 1 / -1; margin: 0 0 8px; color: #b7b3aa; line-height: 1.45; }
+    label { display: block; margin-bottom: 6px; color: #cfcabe; }
+    input[type=range] { width: 100%; }
+    .toggles { display: flex; flex-direction: column; gap: 8px; }
+    button, .check {
+      appearance: none;
+      background: #2a2f3c;
+      color: #eee;
+      border: 1px solid #4a5163;
+      border-radius: 4px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+    button:hover, .check:hover { background: #343b4c; }
+    .check { display: flex; gap: 8px; align-items: center; }
+    .warn { color: #e8c07a; }
+  </style>
+</head>
+<body>
+  <div class="hud" aria-label="亮天空场景上的状态簇，无整簇 scrim">
+    <div class="cluster" id="cluster">
+      <!-- L5/L1/L3/L4 徽章：暗盘 + 破框金属徽，右侧刺压条 -->
+      <svg class="medallion" viewBox="0 0 168 168" aria-hidden="true">
+        <defs>
+          <radialGradient id="disc" cx="48%" cy="40%" r="62%">
+            <stop offset="0%" stop-color="#2a2c33" />
+            <stop offset="70%" stop-color="#0c0d11" />
+            <stop offset="100%" stop-color="#050506" />
+          </radialGradient>
+          <linearGradient id="steelG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ece6dc" />
+            <stop offset="38%" stop-color="#9a938a" />
+            <stop offset="100%" stop-color="#4a453f" />
+          </linearGradient>
+        </defs>
+        <circle cx="78" cy="88" r="58" fill="url(#disc)" /><circle cx="78" cy="88" r="58" fill="none" stroke="#07070a" stroke-width="3" />
+        <!-- 破框：耳尖向上、颊刺向右，不对称，不是四周均匀溢出 -->
+        <g fill="url(#steelG)" stroke="#2b2824" stroke-width="1.2">
+          <polygon points="58,42 70,8 86,40 78,52" />
+          <polygon points="96,46 118,14 112,52 98,60" />
+          <path d="M42,86 C40,60 58,48 78,50 C104,52 122,70 124,92 C126,118 108,138 80,140 C54,142 36,124 42,86 Z" />
+          <polygon points="118,78 162,86 150,98 118,96" />
+          <polygon points="116,100 148,122 128,126 110,112" />
+          <path d="M60,108 C66,122 90,126 100,110 L90,126 L68,124 Z" />
+        </g>
+        <ellipse cx="64" cy="86" rx="6" ry="5" fill="#f31b1b" />
+        <ellipse cx="94" cy="86" rx="6" ry="5" fill="#f31b1b" />
+        <ellipse cx="64" cy="86" rx="14" ry="12" fill="#f31b1b" opacity=".28" style="mix-blend-mode:screen" />
+        <ellipse cx="94" cy="86" rx="14" ry="12" fill="#f31b1b" opacity=".28" style="mix-blend-mode:screen" />
+      </svg>
+
+      <div class="bar-wrap">
+        <svg class="bar-slot" viewBox="0 0 520 72" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <clipPath id="slotClip"><polygon points="0,6 478,6 520,36 478,66 0,66" /></clipPath>
+          </defs>
+          <polygon points="0,6 478,6 520,36 478,66 0,66" fill="#020204" />
+        </svg>
+        <!-- 可选缓降层：默认关闭。分析帧生命右缘是硬切，本样本未见。 -->
+        <svg class="trail" id="trail" viewBox="0 0 520 72" preserveAspectRatio="none" style="display:none">
+          <polygon id="trailPoly" points="0,14 0,58 0,58 0,14" fill="#7a3a28" clip-path="url(#slotClip)" />
+        </svg>
+        <svg class="health" viewBox="0 0 520 72" preserveAspectRatio="none">
+          <polygon id="healthPoly" points="0,14 0,58 0,58 0,14" fill="#c41e22" clip-path="url(#slotClip)" />
+        </svg>
+        <svg class="veins" viewBox="0 0 520 72" preserveAspectRatio="none">
+          <defs>
+            <filter id="veinNoise" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="turbulence" baseFrequency="0.04 0.13" numOctaves="3" seed="7" result="t" />
+              <feColorMatrix in="t" type="matrix" values="
+                0 0 0 0 0.35
+                0 0 0 0 0.02
+                0 0 0 0 0.03
+                0 0 0 .85 0" />
+            </filter>
+            <clipPath id="healthClip"><polygon id="veinClipPoly" points="0,14 0,58 0,58 0,14" /></clipPath>
+          </defs>
+          <rect width="520" height="72" filter="url(#veinNoise)" clip-path="url(#healthClip)" />
+        </svg>
+        <svg class="xp" viewBox="0 0 520 72" preserveAspectRatio="none">
+          <rect id="xpRect" x="0" y="10" width="0" height="6" fill="#f4f6fb" clip-path="url(#slotClip)" />
+        </svg>
+        <svg class="inner-lip" viewBox="0 0 520 72" preserveAspectRatio="none">
+          <polygon id="lipPoly" points="0,14 0,18 0,18 0,14" fill="#e25a4a" clip-path="url(#slotClip)" opacity=".85" />
+        </svg>
+        <!-- L4 银框压在填充之上 -->
+        <svg class="frame" viewBox="0 0 520 72" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="0,6 478,6 520,36 478,66 0,66" fill="none" stroke="#c5c8d0" stroke-width="3" />
+          <polygon points="470,10 512,36 470,62" fill="none" stroke="#dfe2e8" stroke-width="2" />
+        </svg>
+        <svg class="diamond" id="diamond" viewBox="0 0 28 28" aria-label="技能点提示">
+          <defs>
+            <linearGradient id="diaMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e8d9a8"/>
+              <stop offset=".45" stop-color="#9a7a3a"/>
+              <stop offset="1" stop-color="#4a3218"/>
+            </linearGradient>
+          </defs>
+          <polygon points="14,1 27,14 14,27 1,14" fill="#2a1c10" />
+          <polygon points="14,3 25,14 14,25 3,14" fill="url(#diaMetal)" stroke="#5a3c18" stroke-width=".8" />
+          <polygon points="14,6 17,14 14,15 11,14" fill="#f3e6c0" opacity=".55" />
+        </svg>
+        <p class="note" id="trailNote" hidden>缓降残血是可选程序层，分析帧未见，默认关闭。</p>
+      </div>
+
+      <svg class="arcs" viewBox="0 0 150 90" aria-hidden="true">
+        <path d="M18,16 A62,62 0 0 0 20,86" fill="none" stroke="#2a2a2c" stroke-width="9" stroke-linecap="butt" />
+        <path id="stamina" d="M18,16 A62,62 0 0 0 20,86" fill="none" stroke="#c8a13a" stroke-width="7" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" />
+      </svg>
+
+      <div class="seals">
+        <img class="seal" src="assets/seal-1.png" alt="">
+        <img class="seal" src="assets/seal-2.png" alt="">
+        <img class="seal" src="assets/seal-3.png" alt="">
+      </div>
+    </div>
+  </div>
+
+  <form class="panel" id="controls">
+    <h1>工艺样板：奇幻状态簇（迁移结构，不要死抄像素或原作图形）</h1>
+    <p>演示半开放暗盘、尖端槽、单件破框压条、静脉肌理随生命 Mask 裁切、银框 Frame Over Content、程序填充、无整簇 scrim。</p>
+    <div>
+      <label>生命填充 <span id="hpLabel">0.72</span></label>
+      <input type="range" id="hp" min="0" max="100" value="72" />
+    </div>
+    <div>
+      <label>经验填充 <span id="xpLabel">0.51</span></label>
+      <input type="range" id="xp" min="0" max="100" value="51" />
+    </div>
+    <div class="toggles">
+      <label class="check"><input type="checkbox" id="trailToggle" /> 演示缓降残血（可选引擎层，本样本未见）</label>
+      <label class="check"><input type="checkbox" id="explode" /> 展开叠层查看谁压谁</label>
+    </div>
+  </form>
+  <script>
+    const slotInner = 478;
+    const hp = document.getElementById("hp");
+    const xp = document.getElementById("xp");
+    const healthPoly = document.getElementById("healthPoly");
+    const veinClipPoly = document.getElementById("veinClipPoly");
+    const lipPoly = document.getElementById("lipPoly");
+    const trailPoly = document.getElementById("trailPoly");
+    const xpRect = document.getElementById("xpRect");
+    const trail = document.getElementById("trail");
+    const trailNote = document.getElementById("trailNote");
+    let trailValue = 0.72;
+
+    function fillPoints(ratio, top, bot) {
+      const x = Math.max(0, Math.min(1, ratio)) * slotInner;
+      return `0,${top} ${x},${top} ${x},${bot} 0,${bot}`;
+    }
+    function render(animateTrail) {
+      const h = hp.value / 100;
+      const e = xp.value / 100;
+      healthPoly.setAttribute("points", fillPoints(h, 14, 58));
+      veinClipPoly.setAttribute("points", fillPoints(h, 14, 58));
+      lipPoly.setAttribute("points", fillPoints(h, 14, 18));
+      xpRect.setAttribute("width", String(e * slotInner));
+      document.getElementById("hpLabel").textContent = h.toFixed(2);
+      document.getElementById("xpLabel").textContent = e.toFixed(2);
+      if (trail.style.display !== "none") {
+        if (!animateTrail) trailValue = Math.max(trailValue, h);
+        trailPoly.setAttribute("points", fillPoints(trailValue, 14, 58));
+      }
+    }
+    hp.addEventListener("input", () => {
+      const h = hp.value / 100;
+      if (trail.style.display !== "none" && h < trailValue) {
+        /* 缓降只在可选层开启时运行 */
+      } else {
+        trailValue = h;
+      }
+      render(true);
+    });
+    xp.addEventListener("input", () => render(false));
+    document.getElementById("trailToggle").addEventListener("change", (ev) => {
+      const on = ev.target.checked;
+      trail.style.display = on ? "block" : "none";
+      trailNote.hidden = !on;
+      if (on) trailValue = Math.max(hp.value / 100, trailValue);
+      render(false);
+    });
+    document.getElementById("explode").addEventListener("change", (ev) => {
+      document.getElementById("cluster").classList.toggle("explode", ev.target.checked);
+    });
+    setInterval(() => {
+      if (trail.style.display === "none") return;
+      const h = hp.value / 100;
+      if (trailValue > h) {
+        trailValue = Math.max(h, trailValue - 0.012);
+        render(true);
+      }
+    }, 80);
+    render(false);
+  </script>
+</body>
+</html>

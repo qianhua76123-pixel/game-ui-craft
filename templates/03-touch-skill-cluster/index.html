@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>工艺样板：触控技能簇</title>
+  <style>
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Regular.woff2") format("woff2");font-weight:400;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Bold.woff2") format("woff2");font-weight:700;font-display:block;}
+    @font-face{font-family:"Source Han Sans CN";src:url("../../fonts/SourceHanSansCN-Heavy.woff2") format("woff2");font-weight:800;font-display:block;}
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: "Source Han Sans CN", sans-serif;
+      background: #121212;
+      color: #ececec;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+    .field {
+      flex: 1;
+      min-height: 420px;
+      position: relative;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(255,255,255,.06), transparent 28%),
+        linear-gradient(180deg, #6f8a55 0%, #4d6a3c 40%, #3a4e32 100%);
+      overflow: hidden;
+    }
+    /* L0 场景透过，无整栏 scrim */
+    .cluster {
+      position: absolute;
+      right: 4%;
+      bottom: 8%;
+      width: min(560px, 94vw);
+      height: 280px;
+    }
+    .btn {
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      --size: 84px;
+    }
+    .btn.skill { --size: 84px; }
+    .btn.attack { --size: 148px; }
+    .btn.item { --size: 64px; }
+    .s1 { right: 200px; bottom: 18px; }
+    .s2 { right: 292px; bottom: 18px; }
+    .s3 { right: 384px; bottom: 18px; }
+    .atk { right: 16px; bottom: 8px; }
+    .i1 { right: 168px; bottom: 132px; }
+    .i2 { right: 108px; bottom: 168px; }
+    .i3 { right: 44px; bottom: 132px; }
+    .disc, .icon, .ring, .glow, .tint, .pointer, .cd {
+      position: absolute;
+      inset: 0;
+    }
+    .disc {
+      z-index: 1;
+      background: #08090c;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.8);
+    }
+    .icon { z-index: 3; display: grid; place-items: center; padding: 12%; }
+    .icon svg { width: 76%; height: 76%; }
+    .ring {
+      z-index: 4;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 3px #d0a24a, 0 0 0 1px #6a4e20;
+      pointer-events: none;
+    }
+    .glow {
+      z-index: 0;
+      inset: -34%;
+      border-radius: 50%;
+      background: radial-gradient(circle, transparent 38%, rgba(220, 30, 30, .18) 48%, rgba(220, 30, 30, .55) 62%, transparent 72%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .tint {
+      z-index: 5;
+      border-radius: 50%;
+      background: rgba(140, 16, 16, .45);
+      mix-blend-mode: multiply;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pointer {
+      z-index: 7;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .btn.selected .glow, .btn.selected .tint { opacity: 1; }
+    .btn.selected .pointer { display: flex; }
+    .btn.dim .icon { filter: brightness(.45); }
+    /* 冷却扇形：仅程序层占位。分析帧未见，不是该样本的既成结构。 */
+    .cd {
+      z-index: 6;
+      border-radius: 50%;
+      display: none;
+      pointer-events: none;
+      background: conic-gradient(rgba(0,0,0,.62) var(--cd), transparent 0);
+    }
+    .btn.show-cd .cd { display: block; }
+    .cd-caption {
+      position: absolute;
+      right: 16px;
+      top: -36px;
+      margin: 0;
+      font-size: 11px;
+      color: #f2e6b8;
+      text-shadow: 0 1px 2px #000;
+      display: none;
+    }
+    .cluster.show-cd .cd-caption { display: block; }
+    .panel {
+      background: #161616;
+      padding: 16px 20px 20px;
+      font-size: 13px;
+    }
+    .panel h1 { margin: 0 0 6px; font-size: 15px; }
+    .panel p { margin: 0 0 12px; color: #b0b0b0; line-height: 1.45; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #2a2a2a;
+      color: #eee;
+      border: 1px solid #555;
+      padding: 7px 12px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button[aria-pressed="true"] { outline: 1px solid #d0a24a; }
+  </style>
+</head>
+<body>
+  <div class="field">
+    <div class="cluster" id="cluster">
+      <p class="cd-caption">冷却扇形是程序层占位，分析帧未见，不是该样本的既成结构。</p>
+
+      <button type="button" class="btn skill s3 dim" data-id="s3" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><path d="M16,48 L32,12 L48,48 Z" fill="#6e6a58" /></svg></span>
+        <span class="ring"></span>
+        <span class="glow"></span>
+        <span class="tint"></span>
+        <span class="cd" style="--cd:62%"></span>
+      </button>
+      <button type="button" class="btn skill s2" data-id="s2" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14" fill="#d8c24a" /><path d="M32,8 V22 M32,42 V56 M8,32 H22 M42,32 H56" stroke="#d8c24a" stroke-width="4" /></svg></span>
+        <span class="ring"></span>
+        <span class="glow"></span>
+        <span class="tint"></span>
+        <span class="pointer"><svg width="16" height="16" viewBox="0 0 16 16"><polygon points="8,1 14,14 2,14" fill="#f5d031" /></svg></span>
+        <span class="cd" style="--cd:40%"></span>
+      </button>
+      <button type="button" class="btn skill s1" data-id="s1" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><path d="M12,44 Q32,6 52,44 Z" fill="#5fd0e8" /></svg></span>
+        <span class="ring"></span>
+        <span class="glow"></span>
+        <span class="tint"></span>
+        <span class="pointer"><svg width="16" height="16" viewBox="0 0 16 16"><polygon points="8,1 14,14 2,14" fill="#f5d031" /></svg></span>
+        <span class="cd" style="--cd:75%"></span>
+      </button>
+      <button type="button" class="btn attack atk" data-id="atk" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><path d="M8,40 L40,8 L48,16 L20,48 Z" fill="#5fe3d8" /><path d="M40,8 L58,18" stroke="#9ff7f0" stroke-width="3" /></svg></span>
+        <span class="ring"></span>
+        <span class="glow"></span>
+        <span class="tint"></span>
+        <span class="cd" style="--cd:20%"></span>
+      </button>
+      <button type="button" class="btn item i1 dim" data-id="i1" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><rect x="20" y="16" width="24" height="36" rx="4" fill="#4a5560" /></svg></span>
+        <span class="ring"></span>
+      </button>
+      <button type="button" class="btn item i2 dim" data-id="i2" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><circle cx="32" cy="28" r="12" fill="#4a5560" /><rect x="28" y="36" width="8" height="16" fill="#4a5560" /></svg></span>
+        <span class="ring"></span>
+      </button>
+      <button type="button" class="btn item i3 dim" data-id="i3" style="border:0;background:transparent;padding:0">
+        <span class="disc"></span>
+        <span class="icon"><svg viewBox="0 0 64 64"><path d="M16,40 L32,16 L48,40 Z" fill="#4a5560" /></svg></span>
+        <span class="ring"></span>
+      </button>
+    </div>
+  </div>
+  <form class="panel">
+    <h1>工艺样板：触控技能簇</h1>
+    <p>演示独立正圆环、金环压图标、主内容内嵌、选中红晕溢出但不替换实体框、tint 不另出图、无整栏 scrim。点击技能可切换选中。物品钮仅演示偏暗，原因在分析帧中未核实，不写成冷却或禁用。</p>
+    <div class="row">
+      <button type="button" id="cdBtn" aria-pressed="false">演示程序冷却扇形（分析帧未见）</button>
+    </div>
+  </form>
+  <script>
+    const cluster = document.getElementById("cluster");
+    const skills = cluster.querySelectorAll(".btn.skill, .btn.attack");
+    skills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        skills.forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      });
+    });
+    cluster.querySelector(".s1").classList.add("selected");
+    document.getElementById("cdBtn").addEventListener("click", (ev) => {
+      const on = ev.target.getAttribute("aria-pressed") !== "true";
+      ev.target.setAttribute("aria-pressed", String(on));
+      cluster.classList.toggle("show-cd", on);
+      cluster.querySelectorAll(".btn.skill, .btn.attack").forEach((b) => b.classList.toggle("show-cd", on));
+    });
+  </script>
+</body>
+</html>
