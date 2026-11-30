@@ -48,7 +48,7 @@ cp -R game-ui-craft .cursor/skills/game-ui-craft
 
 `fonts/*.woff2` 是按界面用字子集化后的嵌入文件，许可证为 **SIL Open Font License（OFL）**。上游仓库与分发页写在 `fonts/FONTS.md`，上游许可证继续有效。本仓库不把这些字体改授为 MIT。
 
-技能文档、检查清单和教学模板（`SKILL.md`、`CHANGELOG.md`、`references/`、`checklists/`、`templates/` 以及本 README）使用 **MIT**，见 `LICENSE`。字体上游指向见 `THIRD_PARTY_NOTICES.md`。
+`LICENSE` 是标准 MIT，覆盖技能文档、检查清单和教学模板（`SKILL.md`、`CHANGELOG.md`、`references/`、`checklists/`、`templates/` 以及本 README）。它不覆盖 `fonts/`。字体上游指向见 `THIRD_PARTY_NOTICES.md`。
 
 ## 使用时注意
 

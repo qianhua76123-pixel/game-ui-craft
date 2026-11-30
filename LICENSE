@@ -2,15 +2,6 @@ MIT License
 
 Copyright (c) 2026 game-ui-craft
 
-Scope: this MIT License applies to the skill text and teaching materials in
-this repository — SKILL.md, CHANGELOG.md, README.md, references/, checklists/,
-and templates/ (notes, HTML, and original teaching images in those templates).
-
-It does not apply to the font files in fonts/. Those files stay under the
-SIL Open Font License, Version 1.1. Their upstream projects and license terms
-are listed in fonts/FONTS.md and THIRD_PARTY_NOTICES.md. Do not treat the
-fonts as MIT-licensed.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
